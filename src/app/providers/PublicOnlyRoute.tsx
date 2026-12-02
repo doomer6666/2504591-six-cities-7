@@ -1,6 +1,16 @@
-import { Outlet } from 'react-router-dom';
+import { Navigate, Outlet } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { Spinner } from '@/components/spinner/spinner';
+import { selectAuthorizationStatus } from '@/app/store/selector';
 
-export const PublicOnlyRoute = () => (
-  //TODO реализовать логику для проверки авторизации пользователя и редиректа на главную страницу c логина, если пользователь авторизован
-  <Outlet />
-);
+export const PublicOnlyRoute = () => {
+  const authorizationStatus = useSelector(selectAuthorizationStatus);
+
+  if (authorizationStatus === 'unknown') {
+    return <Spinner />;
+  }
+
+  return authorizationStatus === 'authorized'
+    ? <Navigate to="/" replace />
+    : <Outlet />;
+};

@@ -1,3 +1,4 @@
+export type { AuthorizationStatus, AuthInfo, LoginCredentials } from './auth.type';
 export type {
   Location,
   City,

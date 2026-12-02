@@ -1,13 +1,16 @@
 import { Navigate, Outlet } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { Spinner } from '@/components/spinner/spinner';
+import { selectAuthorizationStatus } from '@/app/store/selector';
 
-type PrivateRouteProps = {
-  isAuthorized: boolean;
-};
+export const ProtectedRoute = () => {
+  const authorizationStatus = useSelector(selectAuthorizationStatus);
 
-export const ProtectedRoute = ({ isAuthorized }: PrivateRouteProps) => {
-  //TODO реализовать логику для проверки авторизации пользователя и редиректа на главную страницу, если пользователь не авторизован
-  // eslint-disable-next-line no-constant-condition
-  if (isAuthorized) {
+  if (authorizationStatus === 'unknown') {
+    return <Spinner />;
+  }
+
+  if (authorizationStatus !== 'authorized') {
     return <Navigate to="/login" replace />;
   }
 

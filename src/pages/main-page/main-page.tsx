@@ -5,8 +5,14 @@ import { CityList } from '@/components/city-list';
 import { SortOptions, type SortType } from '@/components/sort-options';
 import { useDispatch, useSelector } from 'react-redux';
 import { useMemo, useState } from 'react';
-import { changeCityName } from '@/app/store/action';
-import { selectCity, selectCityOffers, selectOffers } from '@/app/store/selector';
+import { changeCityName, logout } from '@/app/store/action';
+import {
+  selectAuthInfo,
+  selectAuthorizationStatus,
+  selectCity,
+  selectCityOffers,
+  selectOffers,
+} from '@/app/store/selector';
 import type { AppDispatch } from '@/app/store';
 import type { City } from '@/types';
 
@@ -14,6 +20,8 @@ const MainPage = () => {
   const dispatch = useDispatch<AppDispatch>();
   const cityName = useSelector(selectCity);
   const allOffers = useSelector(selectOffers);
+  const authorizationStatus = useSelector(selectAuthorizationStatus);
+  const authInfo = useSelector(selectAuthInfo);
   const offers = useSelector(selectCityOffers);
   const cities = Array.from(
     allOffers.reduce((cityByName, offer) => {
@@ -59,23 +67,52 @@ const MainPage = () => {
             </div>
             <nav className="header__nav">
               <ul className="header__nav-list">
-                <li className="header__nav-item user">
-                  <Link
-                    className="header__nav-link header__nav-link--profile"
-                    to="/favorites"
-                  >
-                    <div className="header__avatar-wrapper user__avatar-wrapper"></div>
-                    <span className="header__user-name user__name">
-                    Oliver.conner@gmail.com
-                    </span>
-                    <span className="header__favorite-count">3</span>
-                  </Link>
-                </li>
-                <li className="header__nav-item">
-                  <Link className="header__nav-link" to="/login">
-                    <span className="header__signout">Sign out</span>
-                  </Link>
-                </li>
+                {authorizationStatus === 'authorized' && authInfo ? (
+                  <>
+                    <li className="header__nav-item user">
+                      <Link
+                        className="header__nav-link header__nav-link--profile"
+                        to="/favorites"
+                      >
+                        <div className="header__avatar-wrapper user__avatar-wrapper">
+                          {authInfo.avatarUrl && (
+                            <img
+                              className="user__avatar"
+                              src={authInfo.avatarUrl}
+                              alt={authInfo.email}
+                            />
+                          )}
+                        </div>
+                        <span className="header__user-name user__name">
+                          {authInfo.email}
+                        </span>
+                        <span className="header__favorite-count">
+                          {allOffers.filter((offer) => offer.isFavorite).length}
+                        </span>
+                      </Link>
+                    </li>
+                    <li className="header__nav-item">
+                      <button
+                        className="header__nav-link"
+                        type="button"
+                        onClick={() => {
+                          void dispatch(logout());
+                        }}
+                      >
+                        <span className="header__signout">Sign out</span>
+                      </button>
+                    </li>
+                  </>
+                ) : (
+                  <li className="header__nav-item user">
+                    <Link
+                      className="header__nav-link header__nav-link--profile"
+                      to="/login"
+                    >
+                      <span className="header__login">Sign in</span>
+                    </Link>
+                  </li>
+                )}
               </ul>
             </nav>
           </div>
