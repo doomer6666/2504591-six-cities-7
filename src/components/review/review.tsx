@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Review as ReviewType } from '@/types';
 
 type ReviewProps = {
@@ -10,7 +11,7 @@ const formatDate = (date: string) =>
     year: 'numeric',
   }).format(new Date(date));
 
-export const Review = ({ review }: ReviewProps) => (
+const ReviewComponent = ({ review }: ReviewProps) => (
   <li className="reviews__item">
     <div className="reviews__user user">
       <div className="reviews__avatar-wrapper user__avatar-wrapper">
@@ -38,3 +39,5 @@ export const Review = ({ review }: ReviewProps) => (
     </div>
   </li>
 );
+
+export const Review = memo(ReviewComponent);

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useCallback, useState } from 'react';
 import { OfferCard } from '@/components/offer-card';
 import type { Offer } from '@/types';
 
@@ -9,13 +9,20 @@ type OfferListProps = {
   onActiveOfferChange?: (offerId: string | null) => void;
 };
 
-export const OfferList = ({
+const OfferListComponent = ({
   offers,
   variant = 'city',
   className,
   onActiveOfferChange,
 }: OfferListProps) => {
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
+  const handleOfferActiveChange = useCallback(
+    (offerId: string | null) => {
+      setActiveOfferId(offerId);
+      onActiveOfferChange?.(offerId);
+    },
+    [onActiveOfferChange],
+  );
 
   return (
     <div className={className}>
@@ -24,17 +31,12 @@ export const OfferList = ({
           key={offer.id}
           offer={offer}
           variant={variant}
-          onMouseEnter={() => {
-            setActiveOfferId(offer.id);
-            onActiveOfferChange?.(offer.id);
-          }}
-          onMouseLeave={() => {
-            setActiveOfferId(null);
-            onActiveOfferChange?.(null);
-          }}
+          onActiveOfferChange={handleOfferActiveChange}
           isActive={activeOfferId === offer.id}
         />
       ))}
     </div>
   );
 };
+
+export const OfferList = memo(OfferListComponent);

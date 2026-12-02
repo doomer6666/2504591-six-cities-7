@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { Map as LeafletMap, Marker, TileLayer } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { City, Offer } from '@/types';
@@ -23,6 +23,7 @@ function Map({
   className,
 }: MapProps): JSX.Element {
   const mapRef = useRef<HTMLElement | null>(null);
+  const mapInstanceRef = useRef<LeafletMap | null>(null);
   const markersRef = useRef<globalThis.Map<string, Marker>>(
     new globalThis.Map<string, Marker>(),
   );
@@ -37,40 +38,54 @@ function Map({
       center: [latitude, longitude],
       zoom,
     });
+    mapInstanceRef.current = map;
 
     new TileLayer(TILE_LAYER_URL_PATTERN, {
       attribution: TILE_LAYER_ATTRIBUTION,
       maxZoom: 19,
     }).addTo(map);
-
     const markers = markersRef.current;
-    offers.forEach((offer) => {
-      const marker = new Marker(
-        [offer.location.latitude, offer.location.longitude],
-        {
-          icon: defaultCustomIcon,
-          title: offer.title,
-          alt: offer.title,
-        },
-      ).addTo(map);
-      markers.set(offer.id, marker);
-    });
 
     return () => {
       map.remove();
+      mapInstanceRef.current = null;
       markers.clear();
     };
-  }, [latitude, longitude, zoom, offers]);
+  }, [latitude, longitude, zoom]);
 
   useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) {
+      return;
+    }
+
+    const offerIds = new Set(offers.map((offer) => offer.id));
     markersRef.current.forEach((marker, offerId) => {
-      if (offerId === activeOfferId) {
-        marker.setIcon(activeCustomIcon);
-      } else {
-        marker.setIcon(defaultCustomIcon);
+      if (!offerIds.has(offerId)) {
+        map.removeLayer(marker);
+        markersRef.current.delete(offerId);
       }
     });
-  }, [activeOfferId]);
+
+    offers.forEach((offer) => {
+      let marker = markersRef.current.get(offer.id);
+      if (marker) {
+        marker.setLatLng([offer.location.latitude, offer.location.longitude]);
+      } else {
+        marker = new Marker(
+          [offer.location.latitude, offer.location.longitude],
+          {
+            icon: defaultCustomIcon,
+            title: offer.title,
+            alt: offer.title,
+          },
+        ).addTo(map);
+        markersRef.current.set(offer.id, marker);
+      }
+
+      marker.setIcon(offer.id === activeOfferId ? activeCustomIcon : defaultCustomIcon);
+    });
+  }, [activeOfferId, latitude, longitude, offers, zoom]);
 
   return (
     <section
@@ -81,4 +96,6 @@ function Map({
   );
 }
 
-export default Map;
+const MemoizedMap = memo(Map);
+
+export default MemoizedMap;
