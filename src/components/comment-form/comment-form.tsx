@@ -1,8 +1,14 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { isAxiosError } from 'axios';
 
 type CommentFormData = {
   rating: number;
   review: string;
+};
+
+type CommentFormProps = {
+  onSubmit: (comment: CommentFormData) => Promise<void>;
 };
 
 const ratings = [
@@ -13,10 +19,29 @@ const ratings = [
   { value: 1, id: '1-star', title: 'terribly' },
 ];
 
-export const CommentForm = () => {
-  const { register, handleSubmit, watch } = useForm<CommentFormData>({
+const getSubmitErrorMessage = (error: unknown) => {
+  if (isAxiosError<{ message?: string }>(error)) {
+    return error.response?.data?.message ?? 'Не удалось отправить комментарий.';
+  }
+
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  return 'Не удалось отправить комментарий.';
+};
+
+export const CommentForm = ({ onSubmit }: CommentFormProps) => {
+  const {
+    register,
+    handleSubmit,
+    watch,
+    reset,
+    formState: { isSubmitting },
+  } = useForm<CommentFormData>({
     defaultValues: { review: '' },
   });
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const rating = watch('rating');
   const review = watch('review');
   const canSubmit = Boolean(rating) && review.trim().length >= 50;
@@ -27,8 +52,15 @@ export const CommentForm = () => {
       action="#"
       method="post"
       onSubmit={(event) => {
-        event.preventDefault();
-        void handleSubmit(() => undefined)();
+        void handleSubmit(async (commentData) => {
+          setSubmitError(null);
+          try {
+            await onSubmit(commentData);
+            reset({ review: '' });
+          } catch (error) {
+            setSubmitError(getSubmitErrorMessage(error));
+          }
+        })(event);
       }}
     >
       <label className="reviews__label form__label" htmlFor="review">
@@ -74,11 +106,16 @@ export const CommentForm = () => {
         <button
           className="reviews__submit form__submit button"
           type="submit"
-          disabled={!canSubmit}
+          disabled={!canSubmit || isSubmitting}
         >
           Submit
         </button>
       </div>
+      {submitError && (
+        <p className="app-status" role="alert">
+          {submitError}
+        </p>
+      )}
     </form>
   );
 };
