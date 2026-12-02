@@ -1,27 +1,33 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { CommentForm } from '@/components/comment-form';
 import { ReviewsList } from '@/components/reviews-list';
 import { OfferList } from '@/components/offer-list';
 import Map from '@/components/map';
 import { Spinner } from '@/components/spinner/spinner';
 import { api } from '@/app/store';
+import { useSelector } from 'react-redux';
+import { selectAuthorizationStatus } from '@/app/store/selector';
 import type { Offer, OfferDetails, Review } from '@/types';
 import { useEffect, useState } from 'react';
+import { isAxiosError } from 'axios';
 
 type OfferPageData = {
   offer: OfferDetails | null;
   reviews: Review[];
   nearPlaces: Offer[];
   error: string | null;
+  notFound: boolean;
 };
 
 export const OfferPage = () => {
   const { id } = useParams();
+  const authorizationStatus = useSelector(selectAuthorizationStatus);
   const [pageData, setPageData] = useState<OfferPageData>({
     offer: null,
     reviews: [],
     nearPlaces: [],
     error: null,
+    notFound: false,
   });
   const [isLoading, setIsLoading] = useState(true);
 
@@ -30,35 +36,81 @@ export const OfferPage = () => {
 
     const loadOfferPage = async () => {
       setIsLoading(true);
-      setPageData({ offer: null, reviews: [], nearPlaces: [], error: null });
+      setPageData({
+        offer: null,
+        reviews: [],
+        nearPlaces: [],
+        error: null,
+        notFound: false,
+      });
+
+      if (!id) {
+        setPageData({
+          offer: null,
+          reviews: [],
+          nearPlaces: [],
+          error: null,
+          notFound: true,
+        });
+        setIsLoading(false);
+        return;
+      }
+
+      const encodedId = encodeURIComponent(id);
+      let offer: OfferDetails;
 
       try {
-        if (!id) {
-          throw new Error('Предложение не найдено.');
+        const offerResponse = await api.get<OfferDetails>(`/offers/${encodedId}`);
+        offer = offerResponse.data;
+      } catch (error) {
+        if (isActive) {
+          if (isAxiosError(error) && error.response?.status === 404) {
+            setPageData({
+              offer: null,
+              reviews: [],
+              nearPlaces: [],
+              error: null,
+              notFound: true,
+            });
+          } else {
+            setPageData({
+              offer: null,
+              reviews: [],
+              nearPlaces: [],
+              error: 'Не удалось загрузить данные предложения. Попробуйте позже.',
+              notFound: false,
+            });
+          }
         }
+        if (isActive) {
+          setIsLoading(false);
+        }
+        return;
+      }
 
-        const encodedId = encodeURIComponent(id);
-        const [offerResponse, reviewsResponse, nearbyResponse] = await Promise.all([
-          api.get<OfferDetails>(`/offers/${encodedId}`),
+      try {
+        const [reviewsResponse, nearbyResponse] = await Promise.all([
           api.get<Review[]>(`/comments/${encodedId}`),
           api.get<Offer[]>(`/offers/${encodedId}/nearby`),
         ]);
 
         if (isActive) {
           setPageData({
-            offer: offerResponse.data,
+            offer,
             reviews: reviewsResponse.data,
             nearPlaces: nearbyResponse.data,
             error: null,
+            notFound: false,
           });
         }
       } catch {
         if (isActive) {
           setPageData({
-            offer: null,
+            offer,
             reviews: [],
             nearPlaces: [],
             error: 'Не удалось загрузить данные предложения. Попробуйте позже.',
+            notFound: false,
           });
         }
       } finally {
@@ -77,6 +129,10 @@ export const OfferPage = () => {
 
   if (isLoading) {
     return <Spinner message="Загрузка предложения..." />;
+  }
+
+  if (pageData.notFound) {
+    return <Navigate to="/404" replace />;
   }
 
   if (pageData.error || !pageData.offer) {
@@ -208,7 +264,23 @@ export const OfferPage = () => {
               </div>
               <section className="offer__reviews reviews">
                 <ReviewsList reviews={reviews} />
-                <CommentForm />
+                {authorizationStatus === 'authorized' && (
+                  <CommentForm
+                    onSubmit={async (commentData) => {
+                      const { data: newReview } = await api.post<Review>(
+                        `/comments/${encodeURIComponent(offer.id)}`,
+                        {
+                          comment: commentData.review,
+                          rating: commentData.rating,
+                        },
+                      );
+                      setPageData((currentData) => ({
+                        ...currentData,
+                        reviews: [newReview, ...currentData.reviews],
+                      }));
+                    }}
+                  />
+                )}
               </section>
             </div>
           </div>

@@ -28,6 +28,10 @@ export const AppRouterProvider = () => {
           element: <OfferPage />,
         },
         {
+          path: '/404',
+          element: <NotFoundPage />,
+        },
+        {
           element: <ProtectedRoute />,
           children: [
             {
