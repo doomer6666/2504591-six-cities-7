@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Review } from '@/components/review';
 import type { Review as ReviewType } from '@/types';
 
@@ -5,7 +6,7 @@ type ReviewsListProps = {
   reviews: ReviewType[];
 };
 
-export const ReviewsList = ({ reviews }: ReviewsListProps) => (
+const ReviewsListComponent = ({ reviews }: ReviewsListProps) => (
   <>
     <h2 className="reviews__title">
       Reviews &middot; <span className="reviews__amount">{reviews.length}</span>
@@ -17,3 +18,5 @@ export const ReviewsList = ({ reviews }: ReviewsListProps) => (
     </ul>
   </>
 );
+
+export const ReviewsList = memo(ReviewsListComponent);

@@ -8,7 +8,7 @@ import { api } from '@/app/store';
 import { useSelector } from 'react-redux';
 import { selectAuthorizationStatus } from '@/app/store/selector';
 import type { Offer, OfferDetails, Review } from '@/types';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { isAxiosError } from 'axios';
 
 type OfferPageData = {
@@ -30,6 +30,27 @@ export const OfferPage = () => {
     notFound: false,
   });
   const [isLoading, setIsLoading] = useState(true);
+  const offerId = pageData.offer?.id;
+  const handleCommentSubmit = useCallback(
+    async (commentData: { rating: number; review: string }) => {
+      if (!offerId) {
+        throw new Error('Предложение не найдено.');
+      }
+
+      const { data: newReview } = await api.post<Review>(
+        `/comments/${encodeURIComponent(offerId)}`,
+        {
+          comment: commentData.review,
+          rating: commentData.rating,
+        },
+      );
+      setPageData((currentData) => ({
+        ...currentData,
+        reviews: [newReview, ...currentData.reviews],
+      }));
+    },
+    [offerId],
+  );
 
   useEffect(() => {
     let isActive = true;
@@ -265,21 +286,7 @@ export const OfferPage = () => {
               <section className="offer__reviews reviews">
                 <ReviewsList reviews={reviews} />
                 {authorizationStatus === 'authorized' && (
-                  <CommentForm
-                    onSubmit={async (commentData) => {
-                      const { data: newReview } = await api.post<Review>(
-                        `/comments/${encodeURIComponent(offer.id)}`,
-                        {
-                          comment: commentData.review,
-                          rating: commentData.rating,
-                        },
-                      );
-                      setPageData((currentData) => ({
-                        ...currentData,
-                        reviews: [newReview, ...currentData.reviews],
-                      }));
-                    }}
-                  />
+                  <CommentForm onSubmit={handleCommentSubmit} />
                 )}
               </section>
             </div>

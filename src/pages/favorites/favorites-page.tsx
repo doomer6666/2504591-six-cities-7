@@ -1,17 +1,21 @@
 import { Link } from 'react-router-dom';
+import { useMemo } from 'react';
+import { useSelector } from 'react-redux';
 import { OfferList } from '@/components/offer-list';
+import { selectFavoriteOffers } from '@/app/store/selector';
 import type { Offer } from '@/types';
 
-type FavoritesPageProps = {
-  offers: Offer[];
-};
-
-export const FavoritesPage = ({ offers }: FavoritesPageProps) => {
-  const offersByCity = offers.reduce<Record<string, Offer[]>>((grouped, offer) => {
-    const cityName = offer.city.name;
-    grouped[cityName] = [...(grouped[cityName] ?? []), offer];
-    return grouped;
-  }, {});
+export const FavoritesPage = () => {
+  const offers = useSelector(selectFavoriteOffers);
+  const offersByCity = useMemo(
+    () =>
+      offers.reduce<Record<string, Offer[]>>((grouped, offer) => {
+        const cityName = offer.city.name;
+        grouped[cityName] = [...(grouped[cityName] ?? []), offer];
+        return grouped;
+      }, {}),
+    [offers],
+  );
   const cities = Object.keys(offersByCity);
 
   return (

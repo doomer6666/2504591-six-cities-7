@@ -4,13 +4,14 @@ import MapView from '@/components/map';
 import { CityList } from '@/components/city-list';
 import { SortOptions, type SortType } from '@/components/sort-options';
 import { useDispatch, useSelector } from 'react-redux';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { changeCityName, logout } from '@/app/store/action';
 import {
   selectAuthInfo,
   selectAuthorizationStatus,
   selectCity,
   selectCityOffers,
+  selectFavoriteOffers,
   selectOffers,
 } from '@/app/store/selector';
 import type { AppDispatch } from '@/app/store';
@@ -20,18 +21,36 @@ const MainPage = () => {
   const dispatch = useDispatch<AppDispatch>();
   const cityName = useSelector(selectCity);
   const allOffers = useSelector(selectOffers);
+  const favoriteOffers = useSelector(selectFavoriteOffers);
   const authorizationStatus = useSelector(selectAuthorizationStatus);
   const authInfo = useSelector(selectAuthInfo);
   const offers = useSelector(selectCityOffers);
-  const cities = Array.from(
-    allOffers.reduce((cityByName, offer) => {
-      cityByName.set(offer.city.name, offer.city);
-      return cityByName;
-    }, new Map<string, City>()).values(),
+  const cities = useMemo(
+    () =>
+      Array.from(
+        allOffers.reduce((cityByName, offer) => {
+          cityByName.set(offer.city.name, offer.city);
+          return cityByName;
+        }, new Map<string, City>()).values(),
+      ),
+    [allOffers],
   );
   const [sortType, setSortType] = useState<SortType>('Popular');
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
-  const city = cities.find((item) => item.name === cityName);
+  const city = useMemo(
+    () => cities.find((item) => item.name === cityName),
+    [cities, cityName],
+  );
+  const handleCitySelect = useCallback(
+    (name: string) => {
+      dispatch(changeCityName(name));
+      setActiveOfferId(null);
+    },
+    [dispatch],
+  );
+  const handleActiveOfferChange = useCallback((offerId: string | null) => {
+    setActiveOfferId(offerId);
+  }, []);
   const sortedOffers = useMemo(() => {
     switch (sortType) {
       case 'Price: low to high':
@@ -87,7 +106,7 @@ const MainPage = () => {
                           {authInfo.email}
                         </span>
                         <span className="header__favorite-count">
-                          {allOffers.filter((offer) => offer.isFavorite).length}
+                          {favoriteOffers.length}
                         </span>
                       </Link>
                     </li>
@@ -125,10 +144,7 @@ const MainPage = () => {
           <CityList
             cities={cities}
             selectedCity={cityName}
-            onCitySelect={(name) => {
-              dispatch(changeCityName(name));
-              setActiveOfferId(null);
-            }}
+            onCitySelect={handleCitySelect}
           />
         </div>
         <div className="cities">
@@ -142,7 +158,7 @@ const MainPage = () => {
               <OfferList
                 offers={sortedOffers}
                 className="cities__places-list places__list tabs__content"
-                onActiveOfferChange={setActiveOfferId}
+                onActiveOfferChange={handleActiveOfferChange}
               />
             </section>
             <div className="cities__right-section">

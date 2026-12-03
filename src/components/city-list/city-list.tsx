@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { City } from '@/types';
 
 type CityListProps = {
@@ -6,7 +7,7 @@ type CityListProps = {
   onCitySelect: (cityName: string) => void;
 };
 
-export const CityList = ({
+const CityListComponent = ({
   cities,
   selectedCity,
   onCitySelect,
@@ -31,3 +32,5 @@ export const CityList = ({
     </ul>
   </section>
 );
+
+export const CityList = memo(CityListComponent);

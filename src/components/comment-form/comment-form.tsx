@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { isAxiosError } from 'axios';
 
@@ -31,7 +31,7 @@ const getSubmitErrorMessage = (error: unknown) => {
   return 'Не удалось отправить комментарий.';
 };
 
-export const CommentForm = ({ onSubmit }: CommentFormProps) => {
+const CommentFormComponent = ({ onSubmit }: CommentFormProps) => {
   const {
     register,
     handleSubmit,
@@ -119,3 +119,5 @@ export const CommentForm = ({ onSubmit }: CommentFormProps) => {
     </form>
   );
 };
+
+export const CommentForm = memo(CommentFormComponent);

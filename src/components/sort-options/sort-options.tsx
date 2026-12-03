@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { SORT_TYPES, type SortType } from './sort-options.types';
 
@@ -7,7 +7,7 @@ type SortOptionsProps = {
   onSortTypeChange: (sortType: SortType) => void;
 };
 
-export const SortOptions = ({
+const SortOptionsComponent = ({
   sortType,
   onSortTypeChange,
 }: SortOptionsProps) => {
@@ -73,3 +73,5 @@ export const SortOptions = ({
     </form>
   );
 };
+
+export const SortOptions = memo(SortOptionsComponent);

@@ -1,21 +1,28 @@
+import { memo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import type { Offer } from '@/types';
 
 type OfferCardProps = {
   offer: Offer;
   variant?: 'city' | 'favorite' | 'near';
-  onMouseEnter?: () => void;
-  onMouseLeave?: () => void;
+  onActiveOfferChange?: (offerId: string | null) => void;
   isActive?: boolean;
 };
 
-export const OfferCard = ({
+const OfferCardComponent = ({
   offer,
   variant = 'city',
-  onMouseEnter,
-  onMouseLeave,
+  onActiveOfferChange,
   isActive = false,
 }: OfferCardProps) => {
+  const handleMouseEnter = useCallback(
+    () => onActiveOfferChange?.(offer.id),
+    [offer.id, onActiveOfferChange],
+  );
+  const handleMouseLeave = useCallback(
+    () => onActiveOfferChange?.(null),
+    [onActiveOfferChange],
+  );
   const getCardClassName = () => {
     switch (variant) {
       case 'favorite':
@@ -48,8 +55,8 @@ export const OfferCard = ({
   return (
     <article
       className={cardClassName}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       aria-current={isActive ? 'true' : undefined}
     >
       {offer.isPremium && (
@@ -102,3 +109,5 @@ export const OfferCard = ({
     </article>
   );
 };
+
+export const OfferCard = memo(OfferCardComponent);
