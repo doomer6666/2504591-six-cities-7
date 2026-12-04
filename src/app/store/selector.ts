@@ -16,6 +16,6 @@ export const selectCityOffers = createSelector(
 );
 
 export const selectFavoriteOffers = createSelector(
-  [selectOffers],
-  (offers) => offers.filter((offer) => offer.isFavorite),
+  [(state: RootState) => state.offers.favoriteItems],
+  (offers) => offers,
 );

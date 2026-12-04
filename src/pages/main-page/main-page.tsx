@@ -3,6 +3,7 @@ import { OfferList } from '@/components/offer-list';
 import MapView from '@/components/map';
 import { CityList } from '@/components/city-list';
 import { SortOptions, type SortType } from '@/components/sort-options';
+import { MainEmpty } from '@/components/main-empty';
 import { useDispatch, useSelector } from 'react-redux';
 import { useCallback, useMemo, useState } from 'react';
 import { changeCityName, logout } from '@/app/store/action';
@@ -138,39 +139,47 @@ const MainPage = () => {
         </div>
       </header>
 
-      <main className="page__main page__main--index">
-        <h1 className="visually-hidden">Cities</h1>
-        <div className="tabs">
-          <CityList
-            cities={cities}
-            selectedCity={cityName}
-            onCitySelect={handleCitySelect}
-          />
-        </div>
-        <div className="cities">
-          <div className="cities__places-container container">
-            <section className="cities__places places">
-              <h2 className="visually-hidden">Places</h2>
-              <b className="places__found">
-                {offers.length} places to stay in {cityName}
-              </b>
-              <SortOptions sortType={sortType} onSortTypeChange={setSortType} />
-              <OfferList
-                offers={sortedOffers}
-                className="cities__places-list places__list tabs__content"
-                onActiveOfferChange={handleActiveOfferChange}
-              />
-            </section>
-            <div className="cities__right-section">
-              <MapView
-                city={city}
-                offers={offers}
-                activeOfferId={activeOfferId}
-              />
+      {offers.length === 0 ? (
+        <MainEmpty
+          cityName={cityName}
+          cities={cities}
+          onCitySelect={handleCitySelect}
+        />
+      ) : (
+        <main className="page__main page__main--index">
+          <h1 className="visually-hidden">Cities</h1>
+          <div className="tabs">
+            <CityList
+              cities={cities}
+              selectedCity={cityName}
+              onCitySelect={handleCitySelect}
+            />
+          </div>
+          <div className="cities">
+            <div className="cities__places-container container">
+              <section className="cities__places places">
+                <h2 className="visually-hidden">Places</h2>
+                <b className="places__found">
+                  {offers.length} places to stay in {cityName}
+                </b>
+                <SortOptions sortType={sortType} onSortTypeChange={setSortType} />
+                <OfferList
+                  offers={sortedOffers}
+                  className="cities__places-list places__list tabs__content"
+                  onActiveOfferChange={handleActiveOfferChange}
+                />
+              </section>
+              <div className="cities__right-section">
+                <MapView
+                  city={city}
+                  offers={offers}
+                  activeOfferId={activeOfferId}
+                />
+              </div>
             </div>
           </div>
-        </div>
-      </main>
+        </main>
+      )}
     </div>
   );
 };

@@ -1,12 +1,14 @@
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { CommentForm } from '@/components/comment-form';
 import { ReviewsList } from '@/components/reviews-list';
 import { OfferList } from '@/components/offer-list';
 import Map from '@/components/map';
 import { Spinner } from '@/components/spinner/spinner';
 import { api } from '@/app/store';
-import { useSelector } from 'react-redux';
-import { selectAuthorizationStatus } from '@/app/store/selector';
+import { useDispatch, useSelector } from 'react-redux';
+import { selectAuthorizationStatus, selectAuthInfo, selectFavoriteOffers } from '@/app/store/selector';
+import { changeFavoriteStatus, logout } from '@/app/store/action';
+import type { AppDispatch } from '@/app/store';
 import type { Offer, OfferDetails, Review } from '@/types';
 import { useCallback, useEffect, useState } from 'react';
 import { isAxiosError } from 'axios';
@@ -21,7 +23,12 @@ type OfferPageData = {
 
 export const OfferPage = () => {
   const { id } = useParams();
+  const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
   const authorizationStatus = useSelector(selectAuthorizationStatus);
+  const authInfo = useSelector(selectAuthInfo);
+  const favoriteOffers = useSelector(selectFavoriteOffers);
+  const [isFavoriteSubmitting, setIsFavoriteSubmitting] = useState(false);
   const [pageData, setPageData] = useState<OfferPageData>({
     offer: null,
     reviews: [],
@@ -51,6 +58,31 @@ export const OfferPage = () => {
     },
     [offerId],
   );
+  const handleFavoriteClick = useCallback(async () => {
+    if (!pageData.offer) {
+      return;
+    }
+    if (authorizationStatus !== 'authorized') {
+      navigate('/login');
+      return;
+    }
+
+    setIsFavoriteSubmitting(true);
+    try {
+      const changedOffer = await dispatch(changeFavoriteStatus({
+        offerId: pageData.offer.id,
+        status: pageData.offer.isFavorite ? 0 : 1,
+      })).unwrap();
+      setPageData((currentData) => ({
+        ...currentData,
+        offer: currentData.offer
+          ? { ...currentData.offer, isFavorite: changedOffer.isFavorite }
+          : null,
+      }));
+    } finally {
+      setIsFavoriteSubmitting(false);
+    }
+  }, [authorizationStatus, dispatch, navigate, pageData.offer]);
 
   useEffect(() => {
     let isActive = true;
@@ -184,15 +216,52 @@ export const OfferPage = () => {
             </div>
             <nav className="header__nav">
               <ul className="header__nav-list">
-                <li className="header__nav-item user">
-                  <Link
-                    className="header__nav-link header__nav-link--profile"
-                    to="/login"
-                  >
-                    <div className="header__avatar-wrapper user__avatar-wrapper"></div>
-                    <span className="header__login">Sign in</span>
-                  </Link>
-                </li>
+                {authorizationStatus === 'authorized' && authInfo ? (
+                  <>
+                    <li className="header__nav-item user">
+                      <Link
+                        className="header__nav-link header__nav-link--profile"
+                        to="/favorites"
+                      >
+                        <div className="header__avatar-wrapper user__avatar-wrapper">
+                          {authInfo.avatarUrl && (
+                            <img
+                              className="user__avatar"
+                              src={authInfo.avatarUrl}
+                              alt={authInfo.email}
+                            />
+                          )}
+                        </div>
+                        <span className="header__user-name user__name">
+                          {authInfo.email}
+                        </span>
+                        <span className="header__favorite-count">
+                          {favoriteOffers.length}
+                        </span>
+                      </Link>
+                    </li>
+                    <li className="header__nav-item">
+                      <button
+                        className="header__nav-link"
+                        type="button"
+                        onClick={() => {
+                          void dispatch(logout());
+                        }}
+                      >
+                        <span className="header__signout">Sign out</span>
+                      </button>
+                    </li>
+                  </>
+                ) : (
+                  <li className="header__nav-item user">
+                    <Link
+                      className="header__nav-link header__nav-link--profile"
+                      to="/login"
+                    >
+                      <span className="header__login">Sign in</span>
+                    </Link>
+                  </li>
+                )}
               </ul>
             </nav>
           </div>
@@ -219,11 +288,18 @@ export const OfferPage = () => {
               )}
               <div className="offer__name-wrapper">
                 <h1 className="offer__name">{offer.title}</h1>
-                <button className="offer__bookmark-button button" type="button">
+                <button
+                  className={`offer__bookmark-button button${offer.isFavorite ? ' offer__bookmark-button--active' : ''}`}
+                  type="button"
+                  onClick={() => void handleFavoriteClick()}
+                  disabled={isFavoriteSubmitting}
+                >
                   <svg className="offer__bookmark-icon" width="31" height="33">
                     <use xlinkHref="#icon-bookmark"></use>
                   </svg>
-                  <span className="visually-hidden">To bookmarks</span>
+                  <span className="visually-hidden">
+                    {offer.isFavorite ? 'In bookmarks' : 'To bookmarks'}
+                  </span>
                 </button>
               </div>
               <div className="offer__rating rating">

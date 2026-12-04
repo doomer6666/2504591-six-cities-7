@@ -1,5 +1,9 @@
-import { memo, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { memo, useCallback, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { changeFavoriteStatus } from '@/app/store/action';
+import { selectAuthorizationStatus } from '@/app/store/selector';
+import type { AppDispatch } from '@/app/store';
 import type { Offer } from '@/types';
 
 type OfferCardProps = {
@@ -15,6 +19,26 @@ const OfferCardComponent = ({
   onActiveOfferChange,
   isActive = false,
 }: OfferCardProps) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
+  const authorizationStatus = useSelector(selectAuthorizationStatus);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const handleFavoriteClick = useCallback(async () => {
+    if (authorizationStatus !== 'authorized') {
+      navigate('/login');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await dispatch(changeFavoriteStatus({
+        offerId: offer.id,
+        status: offer.isFavorite ? 0 : 1,
+      })).unwrap();
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [authorizationStatus, dispatch, navigate, offer.id, offer.isFavorite]);
   const handleMouseEnter = useCallback(
     () => onActiveOfferChange?.(offer.id),
     [offer.id, onActiveOfferChange],
@@ -84,6 +108,8 @@ const OfferCardComponent = ({
           <button
             className={`place-card__bookmark-button button${offer.isFavorite ? ' place-card__bookmark-button--active' : ''}`}
             type="button"
+            onClick={() => void handleFavoriteClick()}
+            disabled={isSubmitting}
           >
             <svg className="place-card__bookmark-icon" width="18" height="19">
               <use xlinkHref="#icon-bookmark"></use>

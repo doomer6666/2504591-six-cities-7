@@ -1,12 +1,19 @@
 import { Link } from 'react-router-dom';
-import { useMemo } from 'react';
-import { useSelector } from 'react-redux';
+import { useEffect, useMemo } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { OfferList } from '@/components/offer-list';
-import { selectFavoriteOffers } from '@/app/store/selector';
+import { selectAuthInfo, selectFavoriteOffers } from '@/app/store/selector';
+import { fetchFavoriteOffers, logout } from '@/app/store/action';
+import type { AppDispatch } from '@/app/store';
 import type { Offer } from '@/types';
 
 export const FavoritesPage = () => {
+  const dispatch = useDispatch<AppDispatch>();
   const offers = useSelector(selectFavoriteOffers);
+  const authInfo = useSelector(selectAuthInfo);
+  useEffect(() => {
+    void dispatch(fetchFavoriteOffers());
+  }, [dispatch]);
   const offersByCity = useMemo(
     () =>
       offers.reduce<Record<string, Offer[]>>((grouped, offer) => {
@@ -43,15 +50,21 @@ export const FavoritesPage = () => {
                   >
                     <div className="header__avatar-wrapper user__avatar-wrapper"></div>
                     <span className="header__user-name user__name">
-                      Oliver.conner@gmail.com
+                      {authInfo?.email}
                     </span>
                     <span className="header__favorite-count">{offers.length}</span>
                   </Link>
                 </li>
                 <li className="header__nav-item">
-                  <Link className="header__nav-link" to="/login">
+                  <button
+                    className="header__nav-link"
+                    type="button"
+                    onClick={() => {
+                      void dispatch(logout());
+                    }}
+                  >
                     <span className="header__signout">Sign out</span>
-                  </Link>
+                  </button>
                 </li>
               </ul>
             </nav>

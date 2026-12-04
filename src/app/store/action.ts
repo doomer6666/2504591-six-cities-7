@@ -19,6 +19,30 @@ export const fetchOffers = createAsyncThunk<
   return data;
 });
 
+export const fetchFavoriteOffers = createAsyncThunk<
+  Offer[],
+  void,
+  { extra: AxiosInstance }
+>('favorites/fetch', async (_arg, { extra: api }) => {
+  const { data } = await api.get<Offer[]>('/favorite');
+  return data;
+});
+
+export const changeFavoriteStatus = createAsyncThunk<
+  Offer,
+  { offerId: string; status: 1 | 0 },
+  { extra: AxiosInstance }
+>(
+  'favorites/change',
+  async ({ offerId, status }, { extra: api }) => {
+    const encodedId = encodeURIComponent(offerId);
+    const { data } = await api.post<Offer>(
+      `/favorite/${encodedId}/${status}`,
+    );
+    return data;
+  },
+);
+
 type AuthThunkConfig = {
   extra: AxiosInstance;
   rejectValue: { isUnauthorized: boolean; message: string };
@@ -43,6 +67,7 @@ export const checkAuth = createAsyncThunk<AuthInfo, void, AuthThunkConfig>(
       const { data } = await api.get<AuthInfo>('/login');
       setAuthToken(api, data.token);
       dispatch(changeAuthorizationStatus('authorized'));
+      dispatch(fetchFavoriteOffers());
       return data;
     } catch (error) {
       if (isAxiosError(error) && error.response?.status === 401) {
@@ -70,6 +95,7 @@ export const login = createAsyncThunk<AuthInfo, LoginCredentials, AuthThunkConfi
       const { data } = await api.post<AuthInfo>('/login', credentials);
       setAuthToken(api, data.token);
       dispatch(changeAuthorizationStatus('authorized'));
+      dispatch(fetchFavoriteOffers());
       return data;
     } catch (error) {
       return rejectWithValue({
