@@ -1,4 +1,6 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { vi } from 'vitest';
 import { OfferList } from './offer-list';
 import { mockOffers } from '@/mocks/offers';
 import { renderWithProviders } from '@/test-utils/render-with-providers';
@@ -29,5 +31,30 @@ describe('OfferList', () => {
     );
 
     expect(container.querySelector('.custom-list')).toBeInTheDocument();
+  });
+
+  it('should highlight hovered offer and notify callback', async () => {
+    const user = userEvent.setup();
+    const onActiveOfferChange = vi.fn();
+
+    renderWithProviders(
+      <OfferList
+        offers={mockOffers}
+        onActiveOfferChange={onActiveOfferChange}
+      />,
+    );
+
+    const cards = screen.getAllByRole('article');
+
+    await user.hover(cards[0]);
+
+    expect(onActiveOfferChange).toHaveBeenLastCalledWith(mockOffers[0].id);
+    expect(cards[0]).toHaveAttribute('aria-current', 'true');
+    expect(cards[1]).not.toHaveAttribute('aria-current');
+
+    await user.unhover(cards[0]);
+
+    expect(onActiveOfferChange).toHaveBeenLastCalledWith(null);
+    expect(cards[0]).not.toHaveAttribute('aria-current');
   });
 });

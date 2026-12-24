@@ -1,7 +1,17 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import MockAdapter from 'axios-mock-adapter';
+import { Route, Routes } from 'react-router-dom';
 import { OfferCard } from './offer-card';
-import { makeOffer } from '@/mocks/offers';
+import { makeOffer, mockAuthInfo } from '@/mocks/offers';
+import { createMockStore, createTestApi } from '@/mocks/store';
 import { renderWithProviders } from '@/test-utils/render-with-providers';
+
+const authorizedAuthorization = {
+  status: 'authorized' as const,
+  info: mockAuthInfo,
+  error: null,
+};
 
 describe('OfferCard', () => {
   it('should render offer title, price, type and image', () => {
@@ -94,5 +104,70 @@ describe('OfferCard', () => {
     );
 
     expect(container.querySelector('.near-places__card')).toBeInTheDocument();
+  });
+
+  it('should redirect unauthorized user to login page on bookmark click', async () => {
+    const user = userEvent.setup();
+    const store = createMockStore({
+      authorization: { status: 'unauthorized', info: null, error: null },
+    });
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/" element={<OfferCard offer={makeOffer()} />} />
+        <Route path="/login" element={<div>Login page stub</div>} />
+      </Routes>,
+      { store },
+    );
+
+    await user.click(screen.getByRole('button', { name: 'To bookmarks' }));
+
+    expect(screen.getByText('Login page stub')).toBeInTheDocument();
+  });
+
+  it('should send favorite status request on bookmark click for authorized user', async () => {
+    const user = userEvent.setup();
+    const testApi = createTestApi();
+    const apiMock = new MockAdapter(testApi);
+    apiMock
+      .onPost('/favorite/1/1')
+      .reply(200, makeOffer({ id: '1', isFavorite: true }));
+    const store = createMockStore(
+      { authorization: authorizedAuthorization },
+      testApi,
+    );
+
+    renderWithProviders(
+      <OfferCard offer={makeOffer({ id: '1', isFavorite: false })} />,
+      { store },
+    );
+
+    await user.click(screen.getByRole('button', { name: 'To bookmarks' }));
+
+    await waitFor(() => {
+      expect(apiMock.history.post).toHaveLength(1);
+    });
+    expect(apiMock.history.post[0].url).toBe('/favorite/1/1');
+    expect(store.getState().offers.favoriteItems).toHaveLength(1);
+  });
+
+  it('should notify about active offer on hover', async () => {
+    const user = userEvent.setup();
+    const onActiveOfferChange = vi.fn();
+    const offer = makeOffer({ id: '7' });
+
+    renderWithProviders(
+      <OfferCard offer={offer} onActiveOfferChange={onActiveOfferChange} />,
+    );
+
+    const card = screen.getByRole('article');
+
+    await user.hover(card);
+
+    expect(onActiveOfferChange).toHaveBeenLastCalledWith('7');
+
+    await user.unhover(card);
+
+    expect(onActiveOfferChange).toHaveBeenLastCalledWith(null);
   });
 });

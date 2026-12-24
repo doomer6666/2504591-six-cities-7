@@ -1,10 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { PublicOnlyRoute } from './PublicOnlyRoute';
 import { createMockStore } from '@/mocks/store';
 import { mockAuthInfo } from '@/mocks/offers';
 import type { AuthorizationStatus } from '@/types';
+
+const LocationDisplay = () => {
+  const location = useLocation();
+  return <div>Current path: {location.pathname}</div>;
+};
 
 const renderPublicOnlyRoute = (status: AuthorizationStatus) => {
   const store = createMockStore({
@@ -19,7 +24,15 @@ const renderPublicOnlyRoute = (status: AuthorizationStatus) => {
     <Provider store={store}>
       <MemoryRouter initialEntries={['/login']}>
         <Routes>
-          <Route path="/" element={<div>Main page</div>} />
+          <Route
+            path="/"
+            element={
+              <>
+                <div>Main page</div>
+                <LocationDisplay />
+              </>
+            }
+          />
           <Route element={<PublicOnlyRoute />}>
             <Route path="/login" element={<div>Login page</div>} />
           </Route>
@@ -41,6 +54,12 @@ describe('PublicOnlyRoute', () => {
 
     expect(screen.getByText('Main page')).toBeInTheDocument();
     expect(screen.queryByText('Login page')).not.toBeInTheDocument();
+  });
+
+  it('should redirect to "/" exactly', () => {
+    renderPublicOnlyRoute('authorized');
+
+    expect(screen.getByText('Current path: /')).toBeInTheDocument();
   });
 
   it('should show spinner while authorization status is unknown', () => {
