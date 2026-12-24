@@ -65,7 +65,9 @@ export const LoginPage = () => {
               }}
             >
               <div className="login__input-wrapper form__input-wrapper">
-                <label className="visually-hidden" htmlFor="email">E-mail</label>
+                <label className="visually-hidden" htmlFor="email">
+                  E-mail
+                </label>
                 <input
                   className="login__input form__input"
                   type="email"
@@ -77,7 +79,9 @@ export const LoginPage = () => {
                 />
               </div>
               <div className="login__input-wrapper form__input-wrapper">
-                <label className="visually-hidden" htmlFor="password">Password</label>
+                <label className="visually-hidden" htmlFor="password">
+                  Password
+                </label>
                 <input
                   className="login__input form__input"
                   type="password"
@@ -85,16 +89,21 @@ export const LoginPage = () => {
                   id="password"
                   placeholder="Password"
                   autoComplete="current-password"
-                  pattern=".*\\S.*"
+                  pattern=".*\S.*"
                   title="Пароль должен содержать символ, отличный от пробела."
                   required
                 />
               </div>
               {errorMessage && (
-                <p className="login__error" role="alert">{errorMessage}</p>
+                <p className="login__error" role="alert">
+                  {errorMessage}
+                </p>
               )}
-              <button className="login__submit form__submit button" type="submit">
-              Sign in
+              <button
+                className="login__submit form__submit button"
+                type="submit"
+              >
+                Sign in
               </button>
             </form>
           </section>
