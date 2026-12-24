@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react';
-import { App } from './App';
+import { App } from './app';
 import { renderWithProviders } from '@/test-utils/render-with-providers';
 import { createMockStore } from '@/mocks/store';
 import { mockAuthInfo, mockOffers } from '@/mocks/offers';
