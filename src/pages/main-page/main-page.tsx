@@ -13,35 +13,20 @@ import {
   selectCity,
   selectCityOffers,
   selectFavoriteOffers,
-  selectOffers,
 } from '@/app/store/selector';
 import type { AppDispatch } from '@/app/store';
-import type { City } from '@/types';
+import { CITIES } from '@/const';
 
 const MainPage = () => {
   const dispatch = useDispatch<AppDispatch>();
   const cityName = useSelector(selectCity);
-  const allOffers = useSelector(selectOffers);
   const favoriteOffers = useSelector(selectFavoriteOffers);
   const authorizationStatus = useSelector(selectAuthorizationStatus);
   const authInfo = useSelector(selectAuthInfo);
   const offers = useSelector(selectCityOffers);
-  const cities = useMemo(
-    () =>
-      Array.from(
-        allOffers.reduce((cityByName, offer) => {
-          cityByName.set(offer.city.name, offer.city);
-          return cityByName;
-        }, new Map<string, City>()).values(),
-      ),
-    [allOffers],
-  );
   const [sortType, setSortType] = useState<SortType>('Popular');
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
-  const city = useMemo(
-    () => cities.find((item) => item.name === cityName),
-    [cities, cityName],
-  );
+  const city = CITIES.find((item) => item.name === cityName);
   const handleCitySelect = useCallback(
     (name: string) => {
       dispatch(changeCityName(name));
@@ -59,14 +44,22 @@ const MainPage = () => {
       case 'Price: high to low':
         return [...offers].sort((first, second) => second.price - first.price);
       case 'Top rated first':
-        return [...offers].sort((first, second) => second.rating - first.rating);
+        return [...offers].sort(
+          (first, second) => second.rating - first.rating,
+        );
       default:
         return offers;
     }
   }, [offers, sortType]);
 
   if (!city) {
-    throw new Error(`Unknown selected city: ${cityName}`);
+    return (
+      <MainEmpty
+        cityName={cityName}
+        cities={CITIES}
+        onCitySelect={handleCitySelect}
+      />
+    );
   }
 
   return (
@@ -75,7 +68,10 @@ const MainPage = () => {
         <div className="container">
           <div className="header__wrapper">
             <div className="header__left">
-              <Link className="header__logo-link header__logo-link--active" to="/">
+              <Link
+                className="header__logo-link header__logo-link--active"
+                to="/"
+              >
                 <img
                   className="header__logo"
                   src="img/logo.svg"
@@ -142,7 +138,7 @@ const MainPage = () => {
       {offers.length === 0 ? (
         <MainEmpty
           cityName={cityName}
-          cities={cities}
+          cities={CITIES}
           onCitySelect={handleCitySelect}
         />
       ) : (
@@ -150,7 +146,7 @@ const MainPage = () => {
           <h1 className="visually-hidden">Cities</h1>
           <div className="tabs">
             <CityList
-              cities={cities}
+              cities={CITIES}
               selectedCity={cityName}
               onCitySelect={handleCitySelect}
             />
@@ -162,7 +158,10 @@ const MainPage = () => {
                 <b className="places__found">
                   {offers.length} places to stay in {cityName}
                 </b>
-                <SortOptions sortType={sortType} onSortTypeChange={setSortType} />
+                <SortOptions
+                  sortType={sortType}
+                  onSortTypeChange={setSortType}
+                />
                 <OfferList
                   offers={sortedOffers}
                   className="cities__places-list places__list tabs__content"

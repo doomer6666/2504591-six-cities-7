@@ -4,11 +4,13 @@ import { useDispatch, useSelector } from 'react-redux';
 import { changeFavoriteStatus } from '@/app/store/action';
 import { selectAuthorizationStatus } from '@/app/store/selector';
 import type { AppDispatch } from '@/app/store';
-import type { Offer } from '@/types';
+import type { CardVariant, Offer } from '@/types';
+
+const MAX_RATING = 5;
 
 type OfferCardProps = {
   offer: Offer;
-  variant?: 'city' | 'favorite' | 'near';
+  variant?: CardVariant;
   onActiveOfferChange?: (offerId: string | null) => void;
   isActive?: boolean;
 };
@@ -31,10 +33,14 @@ const OfferCardComponent = ({
 
     setIsSubmitting(true);
     try {
-      await dispatch(changeFavoriteStatus({
-        offerId: offer.id,
-        status: offer.isFavorite ? 0 : 1,
-      })).unwrap();
+      await dispatch(
+        changeFavoriteStatus({
+          offerId: offer.id,
+          status: offer.isFavorite ? 0 : 1,
+        }),
+      ).unwrap();
+    } catch {
+      // Ошибка сети игнорируется: кнопка разблокируется в finally
     } finally {
       setIsSubmitting(false);
     }
@@ -121,7 +127,7 @@ const OfferCardComponent = ({
         </div>
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">
-            <span style={{ width: `${(offer.rating / 5) * 100}%` }}></span>
+            <span style={{ width: `${(offer.rating / MAX_RATING) * 100}%` }} />
             <span className="visually-hidden">Rating</span>
           </div>
         </div>

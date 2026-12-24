@@ -1,1 +1,1 @@
-export { AppRouterProvider } from './RouterProvider';
+export { AppRouterProvider } from './router-provider';

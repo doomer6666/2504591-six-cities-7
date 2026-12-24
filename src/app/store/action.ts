@@ -2,7 +2,12 @@ import type { Offer } from '@/types/offer.type';
 import { createAction, createAsyncThunk } from '@reduxjs/toolkit';
 import { isAxiosError } from 'axios';
 import type { AxiosInstance } from 'axios';
-import type { AuthInfo, AuthorizationStatus, LoginCredentials } from '@/types';
+import type {
+  AuthInfo,
+  AuthorizationStatus,
+  FavoriteStatus,
+  LoginCredentials,
+} from '@/types';
 import { setAuthToken } from '@/api';
 
 export const changeCityName = createAction<string>('city/change');
@@ -30,18 +35,13 @@ export const fetchFavoriteOffers = createAsyncThunk<
 
 export const changeFavoriteStatus = createAsyncThunk<
   Offer,
-  { offerId: string; status: 1 | 0 },
+  { offerId: string; status: FavoriteStatus },
   { extra: AxiosInstance }
->(
-  'favorites/change',
-  async ({ offerId, status }, { extra: api }) => {
-    const encodedId = encodeURIComponent(offerId);
-    const { data } = await api.post<Offer>(
-      `/favorite/${encodedId}/${status}`,
-    );
-    return data;
-  },
-);
+>('favorites/change', async ({ offerId, status }, { extra: api }) => {
+  const encodedId = encodeURIComponent(offerId);
+  const { data } = await api.post<Offer>(`/favorite/${encodedId}/${status}`);
+  return data;
+});
 
 type AuthThunkConfig = {
   extra: AxiosInstance;
@@ -88,7 +88,11 @@ export const checkAuth = createAsyncThunk<AuthInfo, void, AuthThunkConfig>(
   },
 );
 
-export const login = createAsyncThunk<AuthInfo, LoginCredentials, AuthThunkConfig>(
+export const login = createAsyncThunk<
+  AuthInfo,
+  LoginCredentials,
+  AuthThunkConfig
+>(
   'authorization/login',
   async (credentials, { dispatch, extra: api, rejectWithValue }) => {
     try {

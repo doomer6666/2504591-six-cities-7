@@ -4,10 +4,12 @@ import 'leaflet/dist/leaflet.css';
 import type { City, Offer } from '@/types';
 import { activeCustomIcon, defaultCustomIcon } from './map.constants';
 
-const TILE_LAYER_URL_PATTERN =
-  'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const TILE_LAYER_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const TileLayerSettings = {
+  UrlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  Attribution:
+    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  MaxZoom: 19,
+} as const;
 
 type MapProps = {
   city: City;
@@ -40,9 +42,9 @@ function Map({
     });
     mapInstanceRef.current = map;
 
-    new TileLayer(TILE_LAYER_URL_PATTERN, {
-      attribution: TILE_LAYER_ATTRIBUTION,
-      maxZoom: 19,
+    new TileLayer(TileLayerSettings.UrlTemplate, {
+      attribution: TileLayerSettings.Attribution,
+      maxZoom: TileLayerSettings.MaxZoom,
     }).addTo(map);
     const markers = markersRef.current;
 
@@ -83,7 +85,9 @@ function Map({
         markersRef.current.set(offer.id, marker);
       }
 
-      marker.setIcon(offer.id === activeOfferId ? activeCustomIcon : defaultCustomIcon);
+      marker.setIcon(
+        offer.id === activeOfferId ? activeCustomIcon : defaultCustomIcon,
+      );
     });
   }, [activeOfferId, latitude, longitude, offers, zoom]);
 

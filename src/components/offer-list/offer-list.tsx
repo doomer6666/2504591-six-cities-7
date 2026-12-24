@@ -1,10 +1,10 @@
 import { memo, useCallback, useState } from 'react';
 import { OfferCard } from '@/components/offer-card';
-import type { Offer } from '@/types';
+import type { CardVariant, Offer } from '@/types';
 
 type OfferListProps = {
   offers: Offer[];
-  variant?: 'city' | 'favorite' | 'near';
+  variant?: CardVariant;
   className?: string;
   onActiveOfferChange?: (offerId: string | null) => void;
 };

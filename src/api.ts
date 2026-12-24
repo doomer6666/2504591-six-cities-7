@@ -3,6 +3,7 @@ import type { AxiosInstance } from 'axios';
 
 const BACKEND_URL = 'https://14.design.htmlacademy.pro/six-cities';
 const AUTH_TOKEN_KEY = 'six-cities-token';
+const REQUEST_TIMEOUT = 5000;
 
 export const setAuthToken = (api: AxiosInstance, token: string | null) => {
   if (token) {
@@ -17,7 +18,7 @@ export const setAuthToken = (api: AxiosInstance, token: string | null) => {
 export const createAPI = () =>
   axios.create({
     baseURL: BACKEND_URL,
-    timeout: 5000,
+    timeout: REQUEST_TIMEOUT,
     headers: {
       'X-Token': localStorage.getItem(AUTH_TOKEN_KEY) ?? '',
     },
