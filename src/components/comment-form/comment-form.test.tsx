@@ -61,6 +61,17 @@ describe('CommentForm', () => {
     expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled();
   });
 
+  it('should keep submit button disabled with review longer than 300 characters', async () => {
+    const user = userEvent.setup();
+    render(<CommentForm onSubmit={vi.fn()} />);
+
+    await user.click(screen.getByTitle('perfect'));
+    await user.click(screen.getByRole('textbox'));
+    await user.paste('x'.repeat(301));
+
+    expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled();
+  });
+
   it('should enable submit button with rating and long enough review', async () => {
     const user = userEvent.setup();
     render(<CommentForm onSubmit={vi.fn()} />);

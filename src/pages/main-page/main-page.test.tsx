@@ -10,6 +10,15 @@ vi.mock('@/components/map', () => ({
   default: () => <div data-testid="map-stub" />,
 }));
 
+const SIX_CITY_NAMES = [
+  'Paris',
+  'Cologne',
+  'Brussels',
+  'Amsterdam',
+  'Hamburg',
+  'Dusseldorf',
+];
+
 const authorizedAuthorization = {
   status: 'authorized' as const,
   info: mockAuthInfo,
@@ -103,6 +112,28 @@ describe('MainPage', () => {
     expect(screen.getByText('Paris')).toBeInTheDocument();
     expect(screen.getByText('Amsterdam')).toBeInTheDocument();
     expect(screen.getByTestId('map-stub')).toBeInTheDocument();
+  });
+
+  it('should render all six cities from technical specification', () => {
+    renderMainPage();
+
+    SIX_CITY_NAMES.forEach((cityName) => {
+      expect(screen.getByText(cityName)).toBeInTheDocument();
+    });
+  });
+
+  it('should render empty state when there are no offers at all', () => {
+    renderMainPage({
+      offers: {
+        items: [],
+        favoriteItems: [],
+        status: 'succeeded',
+        error: null,
+      },
+    });
+
+    expect(screen.getByText('No places to stay available')).toBeInTheDocument();
+    expect(screen.queryByText(/places to stay in/)).not.toBeInTheDocument();
   });
 
   it('should switch city on tab click', async () => {

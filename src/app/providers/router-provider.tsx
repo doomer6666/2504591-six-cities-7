@@ -1,11 +1,11 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import { ProtectedRoute } from './ProtectedRoute';
-import { PublicOnlyRoute } from './PublicOnlyRoute';
 import { FavoritesPage } from '@pages/favorites';
 import MainPage from '@/pages/main-page';
 import { LoginPage } from '@/pages/login';
 import { OfferPage } from '@pages/offer-page';
 import { NotFoundPage } from '@/pages/not-found';
+import { ProtectedRoute } from './protected-route';
+import { PublicOnlyRoute } from './public-only-route';
 
 const router = createBrowserRouter([
   {

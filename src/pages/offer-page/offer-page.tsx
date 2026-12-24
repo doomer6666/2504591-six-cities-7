@@ -6,12 +6,20 @@ import Map from '@/components/map';
 import { Spinner } from '@/components/spinner/spinner';
 import { api } from '@/app/store';
 import { useDispatch, useSelector } from 'react-redux';
-import { selectAuthorizationStatus, selectAuthInfo, selectFavoriteOffers } from '@/app/store/selector';
+import {
+  selectAuthorizationStatus,
+  selectAuthInfo,
+  selectFavoriteOffers,
+} from '@/app/store/selector';
 import { changeFavoriteStatus, logout } from '@/app/store/action';
 import type { AppDispatch } from '@/app/store';
 import type { Offer, OfferDetails, Review } from '@/types';
 import { useCallback, useEffect, useState } from 'react';
 import { isAxiosError } from 'axios';
+
+const MAX_RATING = 5;
+const MAX_GALLERY_IMAGES = 6;
+const MAX_NEAR_PLACES = 3;
 
 type OfferPageData = {
   offer: OfferDetails | null;
@@ -69,16 +77,20 @@ export const OfferPage = () => {
 
     setIsFavoriteSubmitting(true);
     try {
-      const changedOffer = await dispatch(changeFavoriteStatus({
-        offerId: pageData.offer.id,
-        status: pageData.offer.isFavorite ? 0 : 1,
-      })).unwrap();
+      const changedOffer = await dispatch(
+        changeFavoriteStatus({
+          offerId: pageData.offer.id,
+          status: pageData.offer.isFavorite ? 0 : 1,
+        }),
+      ).unwrap();
       setPageData((currentData) => ({
         ...currentData,
         offer: currentData.offer
           ? { ...currentData.offer, isFavorite: changedOffer.isFavorite }
           : null,
       }));
+    } catch {
+      // Ошибка сети игнорируется: кнопка разблокируется в finally
     } finally {
       setIsFavoriteSubmitting(false);
     }
@@ -113,7 +125,9 @@ export const OfferPage = () => {
       let offer: OfferDetails;
 
       try {
-        const offerResponse = await api.get<OfferDetails>(`/offers/${encodedId}`);
+        const offerResponse = await api.get<OfferDetails>(
+          `/offers/${encodedId}`,
+        );
         offer = offerResponse.data;
       } catch (error) {
         if (isActive) {
@@ -130,7 +144,8 @@ export const OfferPage = () => {
               offer: null,
               reviews: [],
               nearPlaces: [],
-              error: 'Не удалось загрузить данные предложения. Попробуйте позже.',
+              error:
+                'Не удалось загрузить данные предложения. Попробуйте позже.',
               notFound: false,
             });
           }
@@ -198,6 +213,7 @@ export const OfferPage = () => {
   }
 
   const { offer, reviews, nearPlaces } = pageData;
+  const nearPlacesToShow = nearPlaces.slice(0, MAX_NEAR_PLACES);
   return (
     <div className="page">
       <header className="header">
@@ -272,7 +288,7 @@ export const OfferPage = () => {
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              {offer.images.slice(0, 6).map((image) => (
+              {offer.images.slice(0, MAX_GALLERY_IMAGES).map((image) => (
                 <div className="offer__image-wrapper" key={image}>
                   <img className="offer__image" src={image} alt={offer.title} />
                 </div>
@@ -304,7 +320,9 @@ export const OfferPage = () => {
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">
-                  <span style={{ width: `${(offer.rating / 5) * 100}%` }}></span>
+                  <span
+                    style={{ width: `${(offer.rating / MAX_RATING) * 100}%` }}
+                  />
                   <span className="visually-hidden">Rating</span>
                 </div>
                 <span className="offer__rating-value rating__value">
@@ -316,7 +334,8 @@ export const OfferPage = () => {
                   {offer.type[0].toUpperCase() + offer.type.slice(1)}
                 </li>
                 <li className="offer__feature offer__feature--bedrooms">
-                  {offer.bedrooms} {offer.bedrooms === 1 ? 'Bedroom' : 'Bedrooms'}
+                  {offer.bedrooms}{' '}
+                  {offer.bedrooms === 1 ? 'Bedroom' : 'Bedrooms'}
                 </li>
                 <li className="offer__feature offer__feature--adults">
                   Max {offer.maxAdults} adults
@@ -367,13 +386,19 @@ export const OfferPage = () => {
               </section>
             </div>
           </div>
-          <Map city={offer.city} offers={nearPlaces} className="offer__map" />
+          <Map
+            city={offer.city}
+            offers={nearPlacesToShow}
+            className="offer__map"
+          />
         </section>
         <div className="container">
           <section className="near-places places">
-            <h2 className="near-places__title">Other places in the neighbourhood</h2>
+            <h2 className="near-places__title">
+              Other places in the neighbourhood
+            </h2>
             <OfferList
-              offers={nearPlaces}
+              offers={nearPlacesToShow}
               variant="near"
               className="near-places__list places__list"
             />

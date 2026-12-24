@@ -1,6 +1,8 @@
 import { memo } from 'react';
 import type { Review as ReviewType } from '@/types';
 
+const MAX_RATING = 5;
+
 type ReviewProps = {
   review: ReviewType;
 };
@@ -28,7 +30,7 @@ const ReviewComponent = ({ review }: ReviewProps) => (
     <div className="reviews__info">
       <div className="reviews__rating rating">
         <div className="reviews__stars rating__stars">
-          <span style={{ width: `${(review.rating / 5) * 100}%` }}></span>
+          <span style={{ width: `${(review.rating / MAX_RATING) * 100}%` }} />
           <span className="visually-hidden">Rating</span>
         </div>
       </div>

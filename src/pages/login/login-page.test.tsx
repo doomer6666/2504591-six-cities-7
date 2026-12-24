@@ -57,13 +57,44 @@ describe('LoginPage', () => {
     );
   });
 
+  it('should not submit form when password has no digit', async () => {
+    const user = userEvent.setup();
+    const { apiMock } = renderLoginPage();
+    apiMock.onPost('/login').reply(200, mockAuthInfo);
+
+    await user.type(screen.getByPlaceholderText('Email'), 'user@example.com');
+    await user.type(screen.getByPlaceholderText('Password'), 'supersecret');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    expect(apiMock.history.post).toHaveLength(0);
+    expect(
+      screen.getByRole('heading', { name: 'Sign in' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Main page stub')).not.toBeInTheDocument();
+  });
+
+  it('should not submit form when password has no letter', async () => {
+    const user = userEvent.setup();
+    const { apiMock } = renderLoginPage();
+    apiMock.onPost('/login').reply(200, mockAuthInfo);
+
+    await user.type(screen.getByPlaceholderText('Email'), 'user@example.com');
+    await user.type(screen.getByPlaceholderText('Password'), '12345678');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    expect(apiMock.history.post).toHaveLength(0);
+    expect(
+      screen.getByRole('heading', { name: 'Sign in' }),
+    ).toBeInTheDocument();
+  });
+
   it('should dispatch login request and navigate to main page on success', async () => {
     const user = userEvent.setup();
     const { store, apiMock } = renderLoginPage();
     apiMock.onPost('/login').reply(200, mockAuthInfo);
 
     await user.type(screen.getByPlaceholderText('Email'), 'user@example.com');
-    await user.type(screen.getByPlaceholderText('Password'), 'supersecret');
+    await user.type(screen.getByPlaceholderText('Password'), 'super123');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
     expect(await screen.findByText('Main page stub')).toBeInTheDocument();
@@ -72,7 +103,7 @@ describe('LoginPage', () => {
     expect(apiMock.history.post).toHaveLength(1);
     expect(JSON.parse(apiMock.history.post[0].data as string)).toEqual({
       email: 'user@example.com',
-      password: 'supersecret',
+      password: 'super123',
     });
   });
 
@@ -84,7 +115,7 @@ describe('LoginPage', () => {
       .reply(401, { message: 'Неверный логин или пароль.' });
 
     await user.type(screen.getByPlaceholderText('Email'), 'user@example.com');
-    await user.type(screen.getByPlaceholderText('Password'), 'supersecret');
+    await user.type(screen.getByPlaceholderText('Password'), 'super123');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -99,7 +130,7 @@ describe('LoginPage', () => {
     apiMock.onPost('/login').reply(500);
 
     await user.type(screen.getByPlaceholderText('Email'), 'user@example.com');
-    await user.type(screen.getByPlaceholderText('Password'), 'supersecret');
+    await user.type(screen.getByPlaceholderText('Password'), 'super123');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
     expect(await screen.findByRole('alert')).toBeInTheDocument();

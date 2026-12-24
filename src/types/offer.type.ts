@@ -47,4 +47,6 @@ export type Review = {
   };
 };
 
-export type CardVariant = 'cities' | 'favorites' | 'near-places';
+export type CardVariant = 'city' | 'favorite' | 'near';
+
+export type FavoriteStatus = 0 | 1;

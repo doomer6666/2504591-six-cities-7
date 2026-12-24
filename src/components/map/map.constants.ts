@@ -1,16 +1,18 @@
 import { Icon } from 'leaflet';
 
-export const URL_MARKER_DEFAULT = '/img/pin.svg';
-export const URL_MARKER_ACTIVE = '/img/pin-active.svg';
+export const MarkerUrl = {
+  Default: '/img/pin.svg',
+  Active: '/img/pin-active.svg',
+} as const;
 
 export const defaultCustomIcon: Icon = new Icon({
-  iconUrl: URL_MARKER_DEFAULT,
+  iconUrl: MarkerUrl.Default,
   iconSize: [27, 39],
   iconAnchor: [13.5, 39],
 });
 
 export const activeCustomIcon: Icon = new Icon({
-  iconUrl: URL_MARKER_ACTIVE,
+  iconUrl: MarkerUrl.Active,
   iconSize: [27, 39],
   iconAnchor: [13.5, 39],
 });

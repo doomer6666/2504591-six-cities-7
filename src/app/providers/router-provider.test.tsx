@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import MockAdapter from 'axios-mock-adapter';
-import { AppRouterProvider } from './RouterProvider';
+import { AppRouterProvider } from './router-provider';
 import { createMockStore, createTestApi } from '@/mocks/store';
 import {
   mockAuthInfo,
@@ -35,11 +35,7 @@ const loadedOffers = {
   error: null,
 };
 
-/**
- * Роутер в AppRouterProvider создаётся один раз при загрузке модуля,
- * поэтому для перехода между тестами меняем адрес через pushState
- * и уведомляем роутер событием popstate.
- */
+
 const renderAppAt = (path: string, preloadedState: Partial<RootState>) => {
   const testApi = createTestApi();
   const apiMock = new MockAdapter(testApi);

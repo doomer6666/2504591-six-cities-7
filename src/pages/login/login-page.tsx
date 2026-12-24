@@ -9,7 +9,7 @@ export const LoginPage = () => {
   const navigate = useNavigate();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleFormSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setErrorMessage(null);
 
@@ -61,7 +61,7 @@ export const LoginPage = () => {
             <form
               className="login__form form"
               onSubmit={(event) => {
-                void handleSubmit(event);
+                void handleFormSubmit(event);
               }}
             >
               <div className="login__input-wrapper form__input-wrapper">
@@ -89,8 +89,8 @@ export const LoginPage = () => {
                   id="password"
                   placeholder="Password"
                   autoComplete="current-password"
-                  pattern=".*\S.*"
-                  title="Пароль должен содержать символ, отличный от пробела."
+                  pattern="(?=.*[A-Za-zА-Яа-я])(?=.*\d)\S+"
+                  title="Пароль должен содержать хотя бы одну букву и одну цифру."
                   required
                 />
               </div>
