@@ -2,13 +2,16 @@ import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 import type { AppDispatch } from '@/app/store';
-import { login } from '@/app/store/action';
+import { changeCityName, login } from '@/app/store/action';
+import { CITIES } from '@/const';
 
 export const LoginPage = () => {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
+  const [randomCity] = useState(
+    () => CITIES[Math.floor(Math.random() * CITIES.length)],
+  );
   const handleFormSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setErrorMessage(null);
@@ -109,9 +112,13 @@ export const LoginPage = () => {
           </section>
           <section className="locations locations--login locations--current">
             <div className="locations__item">
-              <a className="locations__item-link" href="#">
-                <span>Amsterdam</span>
-              </a>
+              <Link
+                className="locations__item-link"
+                to="/"
+                onClick={() => dispatch(changeCityName(randomCity.name))}
+              >
+                <span>{randomCity.name}</span>
+              </Link>
             </div>
           </section>
         </div>

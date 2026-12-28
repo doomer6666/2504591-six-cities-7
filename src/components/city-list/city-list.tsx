@@ -18,11 +18,15 @@ const CityListComponent = ({
         <li className="locations__item" key={city.name}>
           <a
             className={`locations__item-link tabs__item${city.name === selectedCity ? ' tabs__item--active' : ''}`}
-            href={`#${city.name}`}
+            role="button"
+            tabIndex={0}
             aria-current={city.name === selectedCity ? 'page' : undefined}
-            onClick={(event) => {
-              event.preventDefault();
-              onCitySelect(city.name);
+            onClick={() => onCitySelect(city.name)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                onCitySelect(city.name);
+              }
             }}
           >
             <span>{city.name}</span>

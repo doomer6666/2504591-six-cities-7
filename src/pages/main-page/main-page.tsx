@@ -5,7 +5,7 @@ import { CityList } from '@/components/city-list';
 import { SortOptions, type SortType } from '@/components/sort-options';
 import { MainEmpty } from '@/components/main-empty';
 import { useDispatch, useSelector } from 'react-redux';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { changeCityName, logout } from '@/app/store/action';
 import {
   selectAuthInfo,
@@ -13,8 +13,9 @@ import {
   selectCity,
   selectCityOffers,
   selectFavoriteOffers,
+  selectSortedCityOffers,
 } from '@/app/store/selector';
-import type { AppDispatch } from '@/app/store';
+import type { AppDispatch, RootState } from '@/app/store';
 import { CITIES } from '@/const';
 
 const MainPage = () => {
@@ -37,20 +38,9 @@ const MainPage = () => {
   const handleActiveOfferChange = useCallback((offerId: string | null) => {
     setActiveOfferId(offerId);
   }, []);
-  const sortedOffers = useMemo(() => {
-    switch (sortType) {
-      case 'Price: low to high':
-        return [...offers].sort((first, second) => first.price - second.price);
-      case 'Price: high to low':
-        return [...offers].sort((first, second) => second.price - first.price);
-      case 'Top rated first':
-        return [...offers].sort(
-          (first, second) => second.rating - first.rating,
-        );
-      default:
-        return offers;
-    }
-  }, [offers, sortType]);
+  const sortedOffers = useSelector((state: RootState) =>
+    selectSortedCityOffers(state, sortType),
+  );
 
   if (!city) {
     return (

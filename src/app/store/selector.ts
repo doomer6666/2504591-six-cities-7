@@ -1,5 +1,6 @@
 import { createSelector } from '@reduxjs/toolkit';
 import type { RootState } from './index';
+import type { SortType } from '@/components/sort-options/sort-options.types';
 
 export const selectCity = (state: RootState) => state.city.name;
 export const selectOffers = (state: RootState) => state.offers.items;
@@ -18,4 +19,22 @@ export const selectCityOffers = createSelector(
 export const selectFavoriteOffers = createSelector(
   [(state: RootState) => state.offers.favoriteItems],
   (offers) => offers,
+);
+
+export const selectSortedCityOffers = createSelector(
+  [selectCityOffers, (_state: RootState, sortType: SortType) => sortType],
+  (offers, sortType) => {
+    switch (sortType) {
+      case 'Price: low to high':
+        return [...offers].sort((first, second) => first.price - second.price);
+      case 'Price: high to low':
+        return [...offers].sort((first, second) => second.price - first.price);
+      case 'Top rated first':
+        return [...offers].sort(
+          (first, second) => second.rating - first.rating,
+        );
+      default:
+        return offers;
+    }
+  },
 );
