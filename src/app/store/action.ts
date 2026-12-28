@@ -8,7 +8,7 @@ import type {
   FavoriteStatus,
   LoginCredentials,
 } from '@/types';
-import { setAuthToken } from '@/api';
+import { getAuthToken, setAuthToken } from '@/api';
 
 export const changeCityName = createAction<string>('city/change');
 export const changeAuthorizationStatus = createAction<AuthorizationStatus>(
@@ -65,13 +65,13 @@ export const checkAuth = createAsyncThunk<AuthInfo, void, AuthThunkConfig>(
   async (_arg, { dispatch, extra: api, rejectWithValue }) => {
     try {
       const { data } = await api.get<AuthInfo>('/login');
-      setAuthToken(api, data.token);
+      setAuthToken(data.token);
       dispatch(changeAuthorizationStatus('authorized'));
       dispatch(fetchFavoriteOffers());
       return data;
     } catch (error) {
       if (isAxiosError(error) && error.response?.status === 401) {
-        setAuthToken(api, null);
+        setAuthToken(null);
         dispatch(changeAuthorizationStatus('unauthorized'));
         return rejectWithValue({
           isUnauthorized: true,
@@ -97,7 +97,7 @@ export const login = createAsyncThunk<
   async (credentials, { dispatch, extra: api, rejectWithValue }) => {
     try {
       const { data } = await api.post<AuthInfo>('/login', credentials);
-      setAuthToken(api, data.token);
+      setAuthToken(data.token);
       dispatch(changeAuthorizationStatus('authorized'));
       dispatch(fetchFavoriteOffers());
       return data;
@@ -113,8 +113,11 @@ export const login = createAsyncThunk<
 export const logout = createAsyncThunk<void, void, { extra: AxiosInstance }>(
   'authorization/logout',
   async (_arg, { dispatch, extra: api }) => {
-    const request = api.delete('/logout').catch(() => undefined);
-    setAuthToken(api, null);
+    const token = getAuthToken() ?? '';
+    const request = api
+      .delete('/logout', { headers: { 'X-Token': token } })
+      .catch(() => undefined);
+    setAuthToken(null);
     dispatch(changeAuthorizationStatus('unauthorized'));
     await request;
   },

@@ -259,6 +259,18 @@ export const OfferPage = () => {
                     <li className="header__nav-item">
                       <button
                         className="header__nav-link"
+                        style={{
+                          appearance: 'none',
+                          WebkitAppearance: 'none',
+                          background: 'none',
+                          border: 'none',
+                          padding: 0,
+                          color: 'inherit',
+                          fontFamily: 'inherit',
+                          fontSize: 14,
+                          lineHeight: 1.2143,
+                          cursor: 'pointer',
+                        }}
                         type="button"
                         onClick={() => {
                           void dispatch(logout());
