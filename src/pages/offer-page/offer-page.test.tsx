@@ -192,8 +192,7 @@ describe('OfferPage', () => {
     expect(apiMock.history.post[0].url).toBe('/comments/1');
     expect(JSON.parse(apiMock.history.post[0].data as string)).toEqual({
       comment: reviewText,
-      // react-hook-form возвращает значение radio-инпута строкой
-      rating: '5',
+      rating: 5,
     });
   });
 });
