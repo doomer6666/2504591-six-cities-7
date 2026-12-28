@@ -102,12 +102,7 @@ describe('CommentForm', () => {
     await user.click(screen.getByRole('button', { name: 'Submit' }));
 
     await waitFor(() => {
-      // react-hook-form возвращает значение radio-инпута строкой,
-      // несмотря на valueAsNumber, поэтому ожидается rating: '4'
-      expect(onSubmit).toHaveBeenCalledWith({
-        rating: '4',
-        review: reviewText,
-      });
+      expect(onSubmit).toHaveBeenCalledWith({ rating: 4, review: reviewText });
     });
     await waitFor(() => {
       expect(screen.getByRole('textbox')).toHaveValue('');

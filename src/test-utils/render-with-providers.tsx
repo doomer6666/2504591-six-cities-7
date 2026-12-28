@@ -10,6 +10,7 @@ type RenderWithProvidersOptions = {
   initialEntries?: string[];
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const renderWithProviders = (
   ui: ReactElement,
   options: RenderWithProvidersOptions = {},

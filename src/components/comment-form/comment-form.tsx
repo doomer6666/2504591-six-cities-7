@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { Fragment, memo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { isAxiosError } from 'axios';
 
@@ -55,7 +55,10 @@ const CommentFormComponent = ({ onSubmit }: CommentFormProps) => {
   const handleFormSubmit = async (commentData: CommentFormData) => {
     setSubmitError(null);
     try {
-      await onSubmit(commentData);
+      await onSubmit({
+        rating: Number(commentData.rating),
+        review: commentData.review,
+      });
       reset({ review: '' });
     } catch (error) {
       setSubmitError(getSubmitErrorMessage(error));
@@ -76,7 +79,7 @@ const CommentFormComponent = ({ onSubmit }: CommentFormProps) => {
       </label>
       <div className="reviews__rating-form form__rating">
         {RATINGS.map(({ value, id, title }) => (
-          <span key={id}>
+          <Fragment key={id}>
             <input
               className="form__rating-input visually-hidden"
               value={value}
@@ -96,7 +99,7 @@ const CommentFormComponent = ({ onSubmit }: CommentFormProps) => {
                 <use xlinkHref="#icon-star"></use>
               </svg>
             </label>
-          </span>
+          </Fragment>
         ))}
       </div>
       <textarea
